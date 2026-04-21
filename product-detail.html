@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Detail | Bloom & Co.</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    body { background: #f8fafc; }
+    header {
+      background: linear-gradient(135deg, #ff4da6 0%, #e60073 100%);
+      color: white;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .logo { font-size: 26px; font-weight: 800; cursor: pointer; }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
+    .nav-links a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 40px;
+      background: rgba(255,255,255,0.15);
+    }
+    .nav-links a:hover { background: white; color: #e60073; }
+    .cart-icon { position: relative; }
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #ffcc00;
+      color: #e60073;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 50%;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 30px;
+      color: #ff4da6;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .product-detail {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      background: white;
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+    }
+    .detail-image img { width: 100%; height: 100%; object-fit: cover; min-height: 400px; }
+    .detail-info { padding: 40px 40px 40px 0; }
+    .detail-info h1 { font-size: 32px; margin-bottom: 12px; }
+    .category-badge {
+      display: inline-block;
+      background: #ffe5f0;
+      color: #e60073;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .price { font-size: 32px; font-weight: 800; color: #e60073; margin: 20px 0; }
+    .description { color: #475569; line-height: 1.6; margin: 20px 0; }
+    .buy-btn {
+      background: #ff4da6;
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 60px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 20px;
+    }
+    .buy-btn:hover { background: #e60073; }
+    .related-products { margin-top: 60px; }
+    .related-products h3 { font-size: 24px; margin-bottom: 24px; }
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 20px;
+    }
+    .related-item {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .related-item:hover { transform: translateY(-4px); }
+    .related-item img { width: 100%; height: 140px; object-fit: cover; }
+    .related-item p { padding: 12px; font-weight: 600; text-align: center; }
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 60px;
+      opacity: 0;
+      transition: 0.2s;
+      pointer-events: none;
+      z-index: 1000;
+    }
+    .toast.show { opacity: 1; }
+    @media (max-width: 768px) {
+      .product-detail { grid-template-columns: 1fr; }
+      .detail-info { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="location.href='index.html'">🌸 BLOOM & CO.</div>
+  <div class="nav-links">
+    <a href="index.html">🏠 Home</a>
+    <a href="products.html">📋 Products</a>
+    <a href="cart.html" class="cart-icon">🛒 Cart <span id="cartCount" class="cart-count">0</span></a>
+  </div>
+</header>
+
+<div class="container">
+  <a href="javascript:history.back()" class="back-link">← Back</a>
+  <div class="product-detail" id="productDetail"></div>
+  <div class="related-products" id="relatedProducts"></div>
+</div>
+
+<div id="toast" class="toast">✨ Added to cart!</div>
+
+<script>
+     const PRODUCTS = [
+      { id: 1, name: "Cropped Knit Sweater", category: "Clothes", price: 39, image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=300&h=300&fit=crop" },
+      { id: 2, name: "High-top Leather Sneakers", category: "Shoes", price: 89, image: "https://images.unsplash.com/photo-1549298916-f52d724204b4?w=300&h=300&fit=crop" },
+      { id: 3, name: "Canvas Tote Bag", category: "Bags", price: 29, image: "https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?w=300&h=300&fit=crop" },
+      { id: 4, name: "Wireless Headphones", category: "Electronics", price: 129, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=300&fit=crop" },
+      { id: 5, name: "Rose Quartz Face Roller", category: "Beauty", price: 22, image: "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=300&h=300&fit=crop" },
+      { id: 6, name: "Silver Minimalist Necklace", category: "Accessories", price: 34, image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=300&h=300&fit=crop" },
+      { id: 7, name: "Beanie Hat", category: "Accessories", price: 18, image: "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?w=300&h=300&fit=crop" },
+      { id: 8, name: "Ultraboost Running Shoes", category: "Shoes", price: 112, image: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=300&h=300&fit=crop" },
+      { id: 9, name: "Keychain", category: "Accessories", price: 8, image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&h=300&fit=crop" },
+      { id: 10, name: "Smart Watch Series 8", category: "Electronics", price: 249, image: "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=300&h=300&fit=crop" }
+    ];
+
+  function getCart() {
+    const cart = localStorage.getItem('cart');
+    return cart ? JSON.parse(cart) : [];
+  }
+
+  function saveCart(cart) {
+    localStorage.setItem('cart', JSON.stringify(cart));
+    updateCartCount();
+  }
+
+  function addToCart(productId) {
+    const cart = getCart();
+    const existing = cart.find(item => item.id === productId);
+    const product = PRODUCTS.find(p => p.id === productId);

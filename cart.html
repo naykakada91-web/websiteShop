@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopping Cart | Bloom & Co.</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Inter", system-ui, sans-serif;
+      }
+      body {
+        background: #f8fafc;
+      }
+      header {
+        background: linear-gradient(135deg, #ff4da6 0%, #e60073 100%);
+        color: white;
+        padding: 18px 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .logo {
+        font-size: 26px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .nav-links {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+      }
+      .nav-links a {
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        padding: 8px 18px;
+        border-radius: 40px;
+        background: rgba(255, 255, 255, 0.15);
+        transition: 0.2s;
+      }
+      .nav-links a:hover,
+      .nav-links a.active {
+        background: white;
+        color: #e60073;
+      }
+      .cart-icon {
+        position: relative;
+      }
+      .cart-count {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: #ffcc00;
+        color: #e60073;
+        font-size: 12px;
+        font-weight: bold;
+        padding: 2px 6px;
+        border-radius: 50%;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 24px;
+      }
+      .cart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+      .cart-header h1 {
+        font-size: 32px;
+        color: #1e293b;
+      }
+      .clear-cart {
+        background: #ef4444;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 40px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.2s;
+      }
+      .clear-cart:hover {
+        background: #dc2626;
+      }
+      .cart-empty {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 32px;
+      }
+      .cart-empty h2 {
+        color: #64748b;
+        margin-bottom: 20px;
+      }
+      .cart-empty a {
+        background: #ff4da6;
+        color: white;
+        text-decoration: none;
+        padding: 12px 28px;
+        border-radius: 40px;
+        display: inline-block;
+        font-weight: 600;
+      }
+      .cart-items {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      }
+      .cart-item {
+        display: grid;
+        grid-template-columns: 100px 1fr auto auto auto;
+        gap: 20px;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid #eef2f6;
+      }
+      .cart-item img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 12px;
+      }
+      .item-info h4 {
+        font-size: 16px;
+        margin-bottom: 5px;
+      }
+      .item-info .item-price {
+        color: #e60073;
+        font-weight: 700;
+      }
+      .item-quantity {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .item-quantity button {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid #ddd;
+        background: white;
+        cursor: pointer;
+        font-size: 18px;
+        font-weight: bold;
+        transition: 0.2s;
+      }
+      .item-quantity button:hover {
+        background: #ff4da6;
+        color: white;
+        border-color: #ff4da6;
+      }
+      .item-quantity span {
+        font-weight: 600;
+        min-width: 30px;
+        text-align: center;
+      }
+      .item-total {
+        font-weight: 800;
+        color: #e60073;
+        font-size: 18px;
+      }
+      .remove-item {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #94a3b8;
+        transition: 0.2s;
+      }
+      .remove-item:hover {
+        color: #ef4444;
+      }
+      .cart-summary {
+        margin-top: 30px;
+        background: white;
+        border-radius: 24px;
+        padding: 24px;
+        text-align: right;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      }
+      .cart-summary h3 {
+        font-size: 24px;
+        margin-bottom: 15px;
+      }
+      .cart-summary .total-price {
+        font-size: 32px;
+        font-weight: 800;
+        color: #e60073;
+        margin: 15px 0;
+      }
+      .checkout-btn {
+        background: #22c55e;
+        color: white;
+        border: none;
+        padding: 14px 32px;
+        font-size: 18px;
+        font-weight: 700;
+        border-radius: 60px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .checkout-btn:hover {
+        background: #16a34a;
+        transform: scale(1.02);
+      }
+      .continue-shop {
+        background: #64748b;
+        margin-right: 15px;
+      }
+      .continue-shop:hover {
+        background: #475569;
+      }
+      @media (max-width: 768px) {
+        .cart-item {
+          grid-template-columns: 70px 1fr;
+          gap: 12px;
+        }
+        .cart-item .item-quantity {
+          grid-column: 2;
+        }
+        .cart-item .item-total {
+          grid-column: 2;
+        }
+        .cart-item .remove-item {
+          position: absolute;
+          right: 20px;
+          top: 20px;
+        }
+        .cart-item {
+          position: relative;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo" onclick="location.href = 'index.html'">
+        🌸 BLOOM & CO.
+      </div>
+      <div class="nav-links">
+        <a href="index.html">🏠 Home</a>
+        <a href="products.html">📋 Products</a>
+        <a href="cart.html" class="active cart-icon"
+          >🛒 Cart <span id="cartCount" class="cart-count">0</span></a
+        >
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="cart-header">
+        <h1>🛒 Your Shopping Cart</h1>
+        <button class="clear-cart" onclick="clearCart()">🗑️ Clear All</button>
+      </div>
+
+      <div id="cart-container">
+        <!-- Cart items will be displayed here -->
+      </div>
+    </div>
+
+    <script>
+      // Product database (same as other pages)
+      const PRODUCTS = [
+        {
+          id: 1,
+          name: "Cropped Knit Sweater",
+          category: "Clothes",
+          price: 39,
+          image:
+            "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=300&h=300&fit=crop",
+        },
+        {
+          id: 2,
+          name: "High-top Leather Sneakers",
+          category: "Shoes",
+          price: 89,
+          image:
+            "https://images.unsplash.com/photo-1549298916-f52d724204b4?w=300&h=300&fit=crop",
+        },
+        {
+          id: 3,
+          name: "Canvas Tote Bag",
+          category: "Bags",
+          price: 29,
+          image:
+            "https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?w=300&h=300&fit=crop",
+        },
+        {
+          id: 4,
+          name: "Wireless Headphones",
+          category: "Electronics",
+          price: 129,
+          image:
+            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=300&fit=crop",
+        },
+        {
+          id: 5,
+          name: "Rose Quartz Face Roller",
+          category: "Beauty",
+          price: 22,
+          image:
+            "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=300&h=300&fit=crop",
+        },
+        {
+          id: 6,
+          name: "Silver Minimalist Necklace",
+          category: "Accessories",
+          price: 34,
+          image:
+            "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=300&h=300&fit=crop",
+        },
+        {
+          id: 7,
+          name: "Oversized Denim Jacket",
+          category: "Clothes",
+          price: 79,
+          image:
+            "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?w=300&h=300&fit=crop",
+        },
+        {
+          id: 8,
+          name: "Ultraboost Running Shoes",
+          category: "Shoes",
+          price: 112,
+          image:
+            "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=300&h=300&fit=crop",
+        },
+        {
+          id: 9,
+          name: "Leather Crossbody Bag",
+          category: "Bags",
+          price: 67,
+          image:
+            "https://images.unsplash.com/photo-1591561954557-26909069d69d?w=300&h=300&fit=crop",
+        },
+        {
+          id: 10,
+          name: "Smart Watch Series 8",
+          category: "Electronics",
+          price: 249,
+          image:
+            "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=300&h=300&fit=crop",
+        },
+      ];
+
+      // Get cart from localStorage
+      function getCart() {
+        const cart = localStorage.getItem("cart");
+        return cart ? JSON.parse(cart) : [];
+      }
+
+      // Save cart to localStorage
+      function saveCart(cart) {
+        localStorage.setItem("cart", JSON.stringify(cart));
+        updateCartCount();
+        renderCart();
+      }
+
+      // Update cart count badge
+      function updateCartCount() {
+        const cart = getCart();
+        const total = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const countElements = document.querySelectorAll("#cartCount");
+        countElements.forEach((el) => {
+          if (el) el.textContent = total;
+        });
+      }
+
+      // Update item quantity
+      function updateQuantity(productId, change) {
+        const cart = getCart();
+        const item = cart.find((i) => i.id === productId);
+        if (item) {
+          const newQuantity = item.quantity + change;
+          if (newQuantity <= 0) {
+            // Remove item if quantity becomes 0
+            const index = cart.findIndex((i) => i.id === productId);
+            cart.splice(index, 1);
+          } else {
+            item.quantity = newQuantity;
+          }
+          saveCart(cart);
+        }
+      }
+
+      // Remove item from cart
+      function removeItem(productId) {
+        const cart = getCart();
+        const index = cart.findIndex((i) => i.id === productId);
+        if (index !== -1) {
+          cart.splice(index, 1);
+          saveCart(cart);
+        }
+      }
+
+      // Clear entire cart
+      function clearCart() {
+        if (confirm("Are you sure you want to clear your entire cart?")) {
+          saveCart([]);
+        }
+      }
+
+      // Calculate total price
+      function calculateTotal(cart) {
+        return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      }
+
+      // Proceed to checkout (WhatsApp order)
+      function checkout() {
+        const cart = getCart();
+        if (cart.length === 0) {
+          alert("Your cart is empty!");
+          return;
+        }
+
+        let orderMessage = "🛍️ *NEW ORDER* 🛍️\n\n";
+        cart.forEach((item) => {
+          orderMessage += `📦 ${item.name}\n   Quantity: ${item.quantity} x $${item.price} = $${item.price * item.quantity}\n`;
+        });
+        orderMessage += `\n💰 *TOTAL: $${calculateTotal(cart)}*\n\n`;
+        orderMessage += `👤 Customer: \n📞 Phone: \n📍 Address: `;
+
+        const phone = "85512345678"; // Change to your phone number
+        const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(orderMessage)}`;
+        window.open(whatsappUrl, "_blank");
+      }
+
+      // Render cart items
+      function renderCart() {
+        const cart = getCart();
+        const container = document.getElementById("cart-container");
+
+        if (cart.length === 0) {
+          container.innerHTML = `
+          <div class="cart-empty">
+            <h2>🛒 Your cart is empty</h2>
+            <p style="margin-bottom: 24px; color: #64748b;">Looks like you haven't added any items yet.</p>
+            <a href="products.html">Browse Products →</a>
+          </div>
+        `;
+          return;
+        }
+
+        const total = calculateTotal(cart);
+
+        container.innerHTML = `
+        <div class="cart-items">
+          ${cart
+            .map(
+              (item) => `
+            <div class="cart-item">
+              <img src="${item.image}" alt="${item.name}">
+              <div class="item-info">
+                <h4>${item.name}</h4>
+                <div class="item-price">$${item.price}</div>
+              </div>
+              <div class="item-quantity">
+                <button onclick="updateQuantity(${item.id}, -1)">−</button>
+                <span>${item.quantity}</span>
+                <button onclick="updateQuantity(${item.id}, 1)">+</button>
+              </div>
+              <div class="item-total">$${(item.price * item.quantity).toFixed(2)}</div>
+              <button class="remove-item" onclick="removeItem(${item.id})">🗑️</button>
+            </div>
+          `,
+            )
+            .join("")}
+        </div>
+        <div class="cart-summary">
+          <h3>Order Summary</h3>
+          <div class="total-price">Total: $${total.toFixed(2)}</div>
+          <div>
+            <button class="checkout-btn" onclick="checkout()">📱 Checkout via WhatsApp</button>
+          </div>
+          <p style="margin-top: 16px; font-size: 14px; color: #64748b;">
+            ✨ Free shipping on orders over $50
+          </p>
+        </div>
+      `;
+      }
+
+      // Initial render
+      renderCart();
+      updateCartCount();
+    </script>
+  </body>
+</html>
